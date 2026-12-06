@@ -14,7 +14,7 @@
     "digital"
   ],
   "created": "2026-04-23T20:12:58Z",
-  "updated": "2026-04-23T20:12:58Z",
+  "updated": "2026-12-06T22:09:23Z",
   "source": {
     "type": "git",
     "url": "https://github.com/lowRISC/opentitan",
@@ -38,7 +38,7 @@
       "direction": "slave",
       "protocol": "TL-UL",
       "port": "tl_i",
-      "width": 32,
+      "width": 109,
       "description": "TileLink host-to-device interface for command and data input."
     },
     {
@@ -46,24 +46,8 @@
       "direction": "master",
       "protocol": "TL-UL",
       "port": "tl_o",
-      "width": 32,
+      "width": 66,
       "description": "TileLink device-to-host interface for command and data output."
-    },
-    {
-      "type": "bus",
-      "direction": "master",
-      "protocol": "TL-UL",
-      "port": "tl_win_o",
-      "width": 32,
-      "description": "TileLink master interface for windowed access."
-    },
-    {
-      "type": "bus",
-      "direction": "slave",
-      "protocol": "TL-UL",
-      "port": "tl_win_i",
-      "width": 32,
-      "description": "TileLink slave interface for windowed access."
     },
     {
       "type": "clock",
@@ -82,28 +66,154 @@
       "description": "Active-low reset input signal."
     },
     {
-      "type": "bus",
+      "type": "interrupt",
       "direction": "output",
-      "protocol": "custom",
-      "port": "reg2hw",
-      "width": 32,
-      "description": "Output port for register-to-hardware communication."
-    },
-    {
-      "type": "bus",
-      "direction": "input",
-      "protocol": "custom",
-      "port": "hw2reg",
-      "width": 32,
-      "description": "Input port for hardware-to-register communication."
+      "protocol": "level",
+      "port": "intr_error_o",
+      "width": 1,
+      "description": "Error-related interrupts, see !!ERROR_ENABLE register for more information. (event interrupt)"
     },
     {
       "type": "interrupt",
       "direction": "output",
-      "protocol": "none",
-      "port": "intg_err_o",
+      "protocol": "level",
+      "port": "intr_spi_event_o",
       "width": 1,
-      "description": "Integrity error output signal."
+      "description": "Event-related interrupts, see !!EVENT_ENABLE register for more information. (status interrupt)"
+    },
+    {
+      "name": "alerts",
+      "type": "alert",
+      "protocol": "prim_alert",
+      "description": "Alert senders: fatal_fault",
+      "signals": [
+        {
+          "name": "alert_rx_i",
+          "direction": "input",
+          "width": 4
+        },
+        {
+          "name": "alert_tx_o",
+          "direction": "output",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "name": "sd",
+      "type": "io",
+      "direction": "inout",
+      "description": "SPI data bus",
+      "signals": [
+        {
+          "name": "cio_sd_i",
+          "direction": "input",
+          "width": 4
+        },
+        {
+          "name": "cio_sd_o",
+          "direction": "output",
+          "width": 4
+        },
+        {
+          "name": "cio_sd_en_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "sck",
+      "type": "io",
+      "direction": "output",
+      "description": "SPI Clock",
+      "signals": [
+        {
+          "name": "cio_sck_o",
+          "direction": "output",
+          "width": 1
+        },
+        {
+          "name": "cio_sck_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "csb",
+      "type": "io",
+      "direction": "output",
+      "description": "Chip Select# (One hot, active low). There is one line per chip select.",
+      "signals": [
+        {
+          "name": "cio_csb_o",
+          "direction": "output",
+          "width": 1
+        },
+        {
+          "name": "cio_csb_en_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "passthrough",
+      "type": "signal",
+      "protocol": "spi_device_pkg::passthrough",
+      "description": "req_rsp rsp",
+      "signals": [
+        {
+          "name": "passthrough_i",
+          "direction": "input",
+          "width": 13
+        },
+        {
+          "name": "passthrough_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "lsio_trigger",
+      "type": "signal",
+      "protocol": "logic",
+      "description": "Self-clearing status trigger for the DMA. Set when RX or TX FIFOs are past their configured watermarks matching watermark interrupt behaviour.",
+      "signals": [
+        {
+          "name": "lsio_trigger_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "racl_policies",
+      "type": "signal",
+      "protocol": "top_racl_pkg::racl_policy_vec",
+      "description": "Incoming RACL policy vector from a racl_ctrl instance. The policy selection vector (parameter) selects the policy for each register.",
+      "signals": [
+        {
+          "name": "racl_policies_i",
+          "direction": "input",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "racl_error",
+      "type": "signal",
+      "protocol": "top_racl_pkg::racl_error_log",
+      "description": "RACL error log information of this module.",
+      "signals": [
+        {
+          "name": "racl_error_o",
+          "direction": "output",
+          "width": 37
+        }
+      ]
     }
   ],
   "parameters": [
@@ -153,44 +263,36 @@
   },
   "dependencies": [
     {
-      "name": "tlul_pkg",
-      "type": "library",
-      "description": "TileLink Ultra-Lite protocol package."
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:racl_error_arb"
     },
     {
-      "name": "spi_host_reg_pkg",
-      "type": "library",
-      "description": "SPI Host register package for configuration and control."
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "rtl"
     },
     {
-      "name": "spi_host_cmd_pkg",
-      "type": "library",
-      "description": "SPI Host command and configuration options package."
+      "name": "opentitan-spi-device",
+      "type": "ip",
+      "fileset": "lowrisc:ip:spi_device_pkg"
     },
     {
-      "name": "prim_assert",
-      "type": "library",
-      "description": "Primitive assertions for design verification."
+      "name": "opentitan-tlul",
+      "type": "ip",
+      "fileset": "rtl"
     },
     {
-      "name": "prim_reg_we_check",
-      "type": "library",
-      "description": "Primitive module for write enable checking."
+      "name": "lowrisc:prim:flop_en",
+      "type": "virtual"
     },
     {
-      "name": "tlul_adapter_reg",
-      "type": "library",
-      "description": "TileLink adapter for register interface."
+      "name": "lowrisc:virtual_constants:top_pkg",
+      "type": "virtual"
     },
     {
-      "name": "tlul_rsp_intg_gen",
-      "type": "library",
-      "description": "TileLink response integrity generation module."
-    },
-    {
-      "name": "tlul_socket_1n",
-      "type": "library",
-      "description": "TileLink 1-to-N socket module."
+      "name": "lowrisc:virtual_constants:top_racl_pkg",
+      "type": "virtual"
     }
   ],
   "test": {
@@ -823,5 +925,34 @@
         }
       ]
     }
-  ]
+  ],
+  "filesets": {
+    "rtl": {
+      "type": "rtl",
+      "files": [
+        "rtl/spi_host_reg_pkg.sv",
+        "rtl/spi_host_cmd_pkg.sv",
+        "rtl/spi_host_shift_register.sv",
+        "rtl/spi_host_byte_select.sv",
+        "rtl/spi_host_byte_merge.sv",
+        "rtl/spi_host_fsm.sv",
+        "rtl/spi_host_core.sv",
+        "rtl/spi_host_command_queue.sv",
+        "rtl/spi_host_data_fifos.sv",
+        "rtl/spi_host_reg_top.sv",
+        "rtl/spi_host_window.sv",
+        "rtl/spi_host.sv"
+      ],
+      "depends": [
+        "lowrisc:virtual_constants:top_pkg",
+        "opentitan-prim",
+        "lowrisc:prim:flop_en",
+        "lowrisc:prim:racl_error_arb",
+        "opentitan-tlul",
+        "lowrisc:ip:spi_device_pkg",
+        "lowrisc:virtual_constants:top_racl_pkg"
+      ]
+    }
+  },
+  "top_module": "spi_host"
 }
