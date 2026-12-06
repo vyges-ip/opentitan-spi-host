@@ -234,5 +234,594 @@
     "schema": {
       "version": "1.0.0"
     }
-  }
+  },
+  "registers": [
+    {
+      "name": "INTR_STATE",
+      "offset": "0x0",
+      "access": "MIXED",
+      "description": "Interrupt State Register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "error",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "Error-related interrupts, see !!ERROR_ENABLE register for more information."
+        },
+        {
+          "name": "spi_event",
+          "lsb": 1,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "Event-related interrupts, see !!EVENT_ENABLE register for more information."
+        }
+      ]
+    },
+    {
+      "name": "INTR_ENABLE",
+      "offset": "0x4",
+      "access": "RW",
+      "description": "Interrupt Enable Register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "error",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.error is set."
+        },
+        {
+          "name": "spi_event",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable interrupt when !!INTR_STATE.spi_event is set."
+        }
+      ]
+    },
+    {
+      "name": "INTR_TEST",
+      "offset": "0x8",
+      "access": "WO",
+      "description": "Interrupt Test Register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "error",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.error to 1."
+        },
+        {
+          "name": "spi_event",
+          "lsb": 1,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to force !!INTR_STATE.spi_event to 1."
+        }
+      ]
+    },
+    {
+      "name": "ALERT_TEST",
+      "offset": "0xc",
+      "access": "MIXED",
+      "description": "Alert Test Register",
+      "width": 32,
+      "reset": "0x80000000",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "fatal_fault",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Write 1 to trigger one alert event of this kind."
+        },
+        {
+          "name": "regwen",
+          "lsb": 31,
+          "width": 1,
+          "access": "RW0C",
+          "reset": "0x1",
+          "description": "Write 0 to disable alert testing until the next reset."
+        }
+      ]
+    },
+    {
+      "name": "CONTROL",
+      "offset": "0x10",
+      "access": "RW",
+      "description": "Control register",
+      "width": 32,
+      "reset": "0x7f",
+      "fields": [
+        {
+          "name": "RX_WATERMARK",
+          "lsb": 0,
+          "width": 8,
+          "access": "RW",
+          "reset": "0x7f",
+          "description": "If !!EVENT_ENABLE.RXWM is set, the IP will send an interrupt when the depth of the RX FIFO reaches RX_WATERMARK words (32b each)."
+        },
+        {
+          "name": "TX_WATERMARK",
+          "lsb": 8,
+          "width": 8,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "If !!EVENT_ENABLE.TXWM is set, the IP will send an interrupt when the depth of the TX FIFO drops below TX_WATERMARK words (32b each)."
+        },
+        {
+          "name": "OUTPUT_EN",
+          "lsb": 29,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enable the SPI host output buffers for the sck, csb, and sd lines. This allows the SPI_HOST IP to connect to the same bus as other SPI controllers without interference."
+        },
+        {
+          "name": "SW_RST",
+          "lsb": 30,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Clears the internal state (not registers) to the reset state when set to 1, including the FIFOs, and in particular the RXDATA and TXDATA FIFOs, the core state machine and the shift register. The clearing of the RXDATA and TXDATA FIFOs can be verified by checking the !!STATUS.RXEMPTY and !!STATUS.TXEMPTY bits."
+        },
+        {
+          "name": "SPIEN",
+          "lsb": 31,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Enables the SPI host. On reset, this field is 0, meaning that no transactions can proceed."
+        }
+      ]
+    },
+    {
+      "name": "STATUS",
+      "offset": "0x14",
+      "access": "RO",
+      "description": "Status register",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "TXQD",
+          "lsb": 0,
+          "width": 8,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "Transmit queue depth. Indicates how many unsent 32-bit words are currently in the TX FIFO. When active, this result may be an overestimate due to synchronization delays."
+        },
+        {
+          "name": "RXQD",
+          "lsb": 8,
+          "width": 8,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "Receive queue depth. Indicates how many unread 32-bit words are currently in the RX FIFO. When active, this result may an underestimate due to synchronization delays."
+        },
+        {
+          "name": "CMDQD",
+          "lsb": 16,
+          "width": 4,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "Command queue depth. Indicates how many unread 32-bit words are currently in the command segment queue."
+        },
+        {
+          "name": "RXWM",
+          "lsb": 20,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "If high, the number of 32-bits in the RX FIFO now exceeds the !!CONTROL.RX_WATERMARK entries (32b each)."
+        },
+        {
+          "name": "BYTEORDER",
+          "lsb": 22,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "The value of the ByteOrder parameter, provided so that firmware can confirm proper IP configuration."
+        },
+        {
+          "name": "RXSTALL",
+          "lsb": 23,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "If high, signifies that an ongoing transaction has stalled due to lack of available space in the RX FIFO"
+        },
+        {
+          "name": "RXEMPTY",
+          "lsb": 24,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "When high, indicates that the receive fifo is empty. Any reads from RX FIFO will cause an error interrupt."
+        },
+        {
+          "name": "RXFULL",
+          "lsb": 25,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "When high, indicates that the receive fifo is full. Any ongoing transactions will stall until firmware reads some data from !!RXDATA."
+        },
+        {
+          "name": "TXWM",
+          "lsb": 26,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "If high, the amount of data in the TX FIFO has fallen below the level of !!CONTROL.TX_WATERMARK words (32b each)."
+        },
+        {
+          "name": "TXSTALL",
+          "lsb": 27,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "If high, signifies that an ongoing transaction has stalled due to lack of data in the TX FIFO"
+        },
+        {
+          "name": "TXEMPTY",
+          "lsb": 28,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "When high, indicates that the transmit data fifo is empty."
+        },
+        {
+          "name": "TXFULL",
+          "lsb": 29,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "When high, indicates that the transmit data fifo is full. Any further writes to !!TXDATA will create an error interrupt."
+        },
+        {
+          "name": "ACTIVE",
+          "lsb": 30,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "When high, indicates the SPI host is processing a previously issued command."
+        },
+        {
+          "name": "READY",
+          "lsb": 31,
+          "width": 1,
+          "access": "RO",
+          "reset": "0x0",
+          "description": "When high, indicates the SPI host is ready to receive commands. Writing to COMMAND when READY is low is an error, and will trigger an interrupt."
+        }
+      ]
+    },
+    {
+      "name": "CONFIGOPTS",
+      "offset": "0x18",
+      "access": "RW",
+      "description": "Configuration options register.",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "CLKDIV",
+          "lsb": 0,
+          "width": 16,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Core clock divider. Slows down subsequent SPI transactions by a factor of (CLKDIV+1) relative to the SPI_HOST core clock frequency. The period of sck, T(sck) then becomes `2*(CLK_DIV+1)*T(core)`. For more details, refer to [Clock rate selection](theory_of_operation.md#clock-rate-selection)."
+        },
+        {
+          "name": "CSNIDLE",
+          "lsb": 16,
+          "width": 4,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Minimum idle time between commands. Indicates the minimum number of sck half-cycles to hold cs_n high between commands. Setting this register to zero creates a minimally-wide CS_N-high pulse of one-half sck cycle."
+        },
+        {
+          "name": "CSNTRAIL",
+          "lsb": 20,
+          "width": 4,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "CS_N Trailing Time. Indicates the number of half sck cycles, CSNTRAIL+1, to leave between last edge of sck and the rising edge of cs_n. Setting this register to zero corresponds to the minimum delay of one-half sck cycle."
+        },
+        {
+          "name": "CSNLEAD",
+          "lsb": 24,
+          "width": 4,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "CS_N Leading Time. Indicates the number of half sck cycles, CSNLEAD+1, to leave between the falling edge of cs_n and the first edge of sck. Setting this register to zero corresponds to the minimum delay of one-half sck cycle"
+        },
+        {
+          "name": "FULLCYC",
+          "lsb": 29,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Full cycle. Modifies the CPHA sampling behaviour to allow for longer device logic setup times. Rather than sampling the SD bus a half cycle after shifting out data, the data is sampled a full cycle after shifting data out. This means that if CPHA = 0, data is shifted out on the trailing edge, and sampled a full cycle later. If CPHA = 1, data is shifted and sampled with the trailing edge, also separated by a full cycle."
+        },
+        {
+          "name": "CPHA",
+          "lsb": 30,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "The phase of the sck clock signal relative to the data. When CPHA = 0, the data changes on the trailing edge of sck and is typically sampled on the leading edge. Conversely if CPHA = 1 high, data lines change on the leading edge of sck and are typically sampled on the trailing edge. CPHA should be chosen to match the phase of the selected device. The sampling behavior is modified by the !!CONFIGOPTS.FULLCYC bit."
+        },
+        {
+          "name": "CPOL",
+          "lsb": 31,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "The polarity of the sck clock signal. When CPOL is 0, sck is low when idle, and emits high pulses. When CPOL is 1, sck is high when idle, and emits a series of low pulses."
+        }
+      ]
+    },
+    {
+      "name": "CSID",
+      "offset": "0x1c",
+      "access": "RW",
+      "description": "Chip-Select ID",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "CSID",
+          "lsb": 0,
+          "width": 32,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Chip Select ID"
+        }
+      ]
+    },
+    {
+      "name": "COMMAND",
+      "offset": "0x20",
+      "access": "WO",
+      "description": "Command Register",
+      "width": 32,
+      "reset": "0x0",
+      "hwext": true,
+      "fields": [
+        {
+          "name": "CSAAT",
+          "lsb": 0,
+          "width": 1,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "**C**hip **S**elect **A**ctive **A**fter **T**ransaction. If !!COMMAND.CSAAT = 0, the chip select line is raised immediately at the end of the command segment. If !!COMMAND.CSAAT = 1, the chip select line is left low at the end of the current transaction segment. This allows the creation of longer, more complete SPI transactions, consisting of several separate segments for issuing instructions, pausing for dummy cycles, and transmitting or receiving data from the device."
+        },
+        {
+          "name": "SPEED",
+          "lsb": 1,
+          "width": 2,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "The speed for this command segment: \"0\" = Standard SPI. \"1\" = Dual SPI. \"2\"=Quad SPI, \"3\": RESERVED."
+        },
+        {
+          "name": "DIRECTION",
+          "lsb": 3,
+          "width": 2,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "The direction for the following command: \"0\" = Dummy cycles (no TX/RX). \"1\" = Rx only, \"2\" = Tx only, \"3\" = Bidirectional Tx/Rx (Standard SPI mode only)."
+        },
+        {
+          "name": "LEN",
+          "lsb": 5,
+          "width": 20,
+          "access": "WO",
+          "reset": "0x0",
+          "description": "Segment Length."
+        }
+      ]
+    },
+    {
+      "name": "RXDATA",
+      "offset": "0x24",
+      "access": "RO",
+      "description": "SPI Receive Data.",
+      "kind": "window",
+      "size_bytes": 4
+    },
+    {
+      "name": "TXDATA",
+      "offset": "0x28",
+      "access": "WO",
+      "description": "SPI Transmit Data.",
+      "kind": "window",
+      "size_bytes": 4
+    },
+    {
+      "name": "ERROR_ENABLE",
+      "offset": "0x2c",
+      "access": "RW",
+      "description": "Controls which classes of errors raise an interrupt.",
+      "width": 32,
+      "reset": "0x1f",
+      "fields": [
+        {
+          "name": "CMDBUSY",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x1",
+          "description": "Command Error: If this bit is set, the block sends an error interrupt whenever a command is issued while busy (i.e. a 1 is when !!STATUS.READY is not asserted.)"
+        },
+        {
+          "name": "OVERFLOW",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x1",
+          "description": "Overflow Errors: If this bit is set, the block sends an error interrupt whenever the TX FIFO overflows."
+        },
+        {
+          "name": "UNDERFLOW",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x1",
+          "description": "Underflow Errors: If this bit is set, the block sends an error interrupt whenever there is a read from !!RXDATA but the RX FIFO is empty."
+        },
+        {
+          "name": "CMDINVAL",
+          "lsb": 3,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x1",
+          "description": "Invalid Command Errors: If this bit is set, the block sends an error interrupt whenever a command is sent with invalid values for !!COMMAND.SPEED or !!COMMAND.DIRECTION."
+        },
+        {
+          "name": "CSIDINVAL",
+          "lsb": 4,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x1",
+          "description": "Invalid CSID: If this bit is set, the block sends an error interrupt whenever a command is submitted, but CSID exceeds NumCS."
+        }
+      ]
+    },
+    {
+      "name": "ERROR_STATUS",
+      "offset": "0x30",
+      "access": "RW1C",
+      "description": "Indicates that any errors that have occurred. When an error occurs, the corresponding bit must be cleared here before issuing any further commands.",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "CMDBUSY",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "Indicates a write to !!COMMAND when !!STATUS.READY = 0."
+        },
+        {
+          "name": "OVERFLOW",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "Indicates that firmware has overflowed the TX FIFO"
+        },
+        {
+          "name": "UNDERFLOW",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "Indicates that firmware has attempted to read from !!RXDATA when the RX FIFO is empty."
+        },
+        {
+          "name": "CMDINVAL",
+          "lsb": 3,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "Indicates an invalid command segment, meaning either an invalid value of !!COMMAND.SPEED or a request for bidirectional data transfer at dual or quad speed"
+        },
+        {
+          "name": "CSIDINVAL",
+          "lsb": 4,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "Indicates a command was attempted with an invalid value for !!CSID."
+        },
+        {
+          "name": "ACCESSINVAL",
+          "lsb": 5,
+          "width": 1,
+          "access": "RW1C",
+          "reset": "0x0",
+          "description": "Indicates that TLUL attempted to write to TXDATA with no bytes enabled. Such 'zero byte' writes are not supported."
+        }
+      ]
+    },
+    {
+      "name": "EVENT_ENABLE",
+      "offset": "0x34",
+      "access": "RW",
+      "description": "Controls which classes of SPI events raise an interrupt.",
+      "width": 32,
+      "reset": "0x0",
+      "fields": [
+        {
+          "name": "RXFULL",
+          "lsb": 0,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Assert to send a spi_event interrupt whenever !!STATUS.RXFULL goes high"
+        },
+        {
+          "name": "TXEMPTY",
+          "lsb": 1,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Assert to send a spi_event interrupt whenever !!STATUS.TXEMPTY goes high"
+        },
+        {
+          "name": "RXWM",
+          "lsb": 2,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Assert to send a spi_event interrupt whenever the number of 32-bit words in the RX FIFO is greater than !!CONTROL.RX_WATERMARK. To prevent the reassertion of this interrupt, read more data from the RX FIFO, or increase !!CONTROL.RX_WATERMARK."
+        },
+        {
+          "name": "TXWM",
+          "lsb": 3,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Assert to send a spi_event interrupt whenever the number of 32-bit words in the TX FIFO is less than !!CONTROL.TX_WATERMARK. To prevent the reassertion of this interrupt add more data to the TX FIFO, or reduce !!CONTROL.TX_WATERMARK."
+        },
+        {
+          "name": "READY",
+          "lsb": 4,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Assert to send a spi_event interrupt whenever !!STATUS.READY goes high"
+        },
+        {
+          "name": "IDLE",
+          "lsb": 5,
+          "width": 1,
+          "access": "RW",
+          "reset": "0x0",
+          "description": "Assert to send a spi_event interrupt whenever !!STATUS.ACTIVE goes low"
+        }
+      ]
+    }
+  ]
 }
