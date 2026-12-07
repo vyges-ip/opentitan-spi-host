@@ -984,5 +984,15 @@
       ]
     }
   },
-  "top_module": "spi_host"
+  "top_module": "spi_host",
+  "clock_domains": [
+    {
+      "name": "clk_i",
+      "clock": "clk_i",
+      "reset": "rst_ni",
+      "reset_polarity": "active_low",
+      "reset_style": "asynchronous",
+      "primary": true
+    }
+  ]
 }
