@@ -1,0 +1,26 @@
+Tie off the unused RACL policy input with a constant instead of a struct XOR-reduce.
+
+Upstream rtl/spi_host_reg_top.sv marks racl_policies_i as used with
+  assign unused_policy_sel = ^racl_policies_i;
+racl_policies_i is an unpacked-struct vector (top_racl_pkg::racl_policy_vec_t). Vivado 2025.2
+rejects the reduction: [Synth 8-2158] illegal operand for operator ^. The signal only exists to
+silence a lint warning and drives nothing, so a constant is equivalent in every RACL-disabled
+build (EnableRacl = 0). Same change as opentitan-uart patches/0001.
+
+Replaces the former vyges-overlays/spi_host_reg_top.sv, an older upstream copy of the file.
+
+Applied after download (heddle, soc-generator), -p1 from the repository root.
+
+diff --git a/rtl/spi_host_reg_top.sv b/rtl/spi_host_reg_top.sv
+index 0ce1b36..b5e27ac 100644
+--- a/rtl/spi_host_reg_top.sv
++++ b/rtl/spi_host_reg_top.sv
+@@ -2123,7 +2123,7 @@ module spi_host_reg_top
+   assign unused_wdata = ^reg_wdata;
+   assign unused_be = ^reg_be;
+   logic unused_policy_sel;
+-  assign unused_policy_sel = ^racl_policies_i;
++  assign unused_policy_sel = 1'b0; // Vyges patch: RACL struct XOR-reduce unsupported by Vivado
+ 
+   // Assertions for Register Interface
+   `ASSERT_PULSE(wePulse, reg_we, clk_i, !rst_ni)
