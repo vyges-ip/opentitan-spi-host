@@ -3,7 +3,7 @@ upstream:
   type: "monorepo"
   source: https://github.com/lowRISC/opentitan
   path: hw/ip/spi_host
-  commit: 5048484b4ad968d7bb6802aa596e2ec351e5b9f7
+  commit: 92acf52cc985417cec106a9d654bfb3d0deaffd2
   extracted_at: "2026-03-23T02:53:26Z"
 import:
   data:
